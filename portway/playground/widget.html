@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Widget</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 280px;
+      text-align: center;
+    }
+
+    .widget-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .widget-name .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .widget-id {
+      font-size: 11px;
+      color: #555;
+      font-family: 'SF Mono', monospace;
+      margin-bottom: 24px;
+    }
+
+    .counter-section {
+      margin-bottom: 32px;
+    }
+
+    .counter-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .counter-value {
+      font-size: 48px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 16px;
+    }
+
+    .counter-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .counter-buttons button {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .counter-buttons button:hover {
+      background: #2a2a2a;
+      border-color: #444;
+    }
+
+    .counter-buttons button:active {
+      transform: scale(0.95);
+    }
+
+    .notify-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #222;
+    }
+
+    .notify-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .notify-input:focus {
+      outline: none;
+      border-color: #555;
+    }
+
+    .notify-input::placeholder {
+      color: #555;
+    }
+
+    .notify-button {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--widget-color, #3b82f6);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .notify-button:hover {
+      filter: brightness(1.1);
+    }
+
+    .notify-button:active {
+      transform: scale(0.98);
+    }
+
+    .status {
+      margin-top: 24px;
+      font-size: 11px;
+      color: #444;
+    }
+
+    .status.connected { color: #22c55e; }
+    .status.error { color: #ef4444; }
+
+    .loading {
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="loading" id="loading">Connecting to host...</div>
+
+    <div id="content" style="display: none;">
+      <div class="widget-name">
+        <div class="dot" id="dot"></div>
+        <span id="name">Widget</span>
+      </div>
+      <div class="widget-id" id="widget-id">id: ---</div>
+
+      <div class="counter-section">
+        <div class="counter-label">Counter</div>
+        <div class="counter-value" id="counter">0</div>
+        <div class="counter-buttons">
+          <button id="btn-decrement">−</button>
+          <button id="btn-increment">+</button>
+        </div>
+      </div>
+
+      <div class="notify-section">
+        <input
+          type="text"
+          class="notify-input"
+          id="notify-input"
+          placeholder="Type a message..."
+        >
+        <button class="notify-button" id="btn-notify">
+          Send Notification to Host
+        </button>
+      </div>
+
+      <div class="status" id="status">Ready</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { Portway } from '../src/index.js'
+
+    const client = new Portway()
+
+    // DOM elements
+    const loading = document.getElementById('loading')
+    const content = document.getElementById('content')
+    const dot = document.getElementById('dot')
+    const name = document.getElementById('name')
+    const widgetId = document.getElementById('widget-id')
+    const counter = document.getElementById('counter')
+    const status = document.getElementById('status')
+    const notifyInput = document.getElementById('notify-input')
+
+    // Widget context
+    let context = null
+
+    // Initialize
+    async function init() {
+      try {
+        context = await client.initialize()
+
+        // Update UI with context
+        name.textContent = context.name
+        widgetId.textContent = `id: ${context.id}`
+        dot.style.background = context.color
+        document.documentElement.style.setProperty('--widget-color', context.color)
+        counter.textContent = context.counter
+        counter.style.color = context.color
+
+        // Show content
+        loading.style.display = 'none'
+        content.style.display = 'block'
+
+        status.textContent = 'Connected'
+        status.className = 'status connected'
+      } catch (error) {
+        loading.textContent = `Error: ${error.message}`
+        loading.style.color = '#ef4444'
+      }
+    }
+
+    // Increment
+    document.getElementById('btn-increment').addEventListener('click', async () => {
+      status.textContent = 'Incrementing...'
+      status.className = 'status'
+
+      const result = await client.call('increment', {})
+      counter.textContent = result.counter
+
+      status.textContent = 'Ready'
+      status.className = 'status connected'
+    })
+
+    // Decrement
+    document.getElementById('btn-decrement').addEventListener('click', async () => {
+      status.textContent = 'Decrementing...'
+      status.className = 'status'
+
+      const result = await client.call('decrement', {})
+      counter.textContent = result.counter
+
+      status.textContent = 'Ready'
+      status.className = 'status connected'
+    })
+
+    // Notify
+    document.getElementById('btn-notify').addEventListener('click', async () => {
+      const message = notifyInput.value.trim()
+      if (!message) {
+        notifyInput.focus()
+        return
+      }
+
+      status.textContent = 'Sending notification...'
+      status.className = 'status'
+
+      await client.call('notify', { message })
+      notifyInput.value = ''
+
+      status.textContent = 'Notification sent!'
+      status.className = 'status connected'
+
+      setTimeout(() => {
+        status.textContent = 'Ready'
+      }, 1500)
+    })
+
+    // Enter key on input
+    notifyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('btn-notify').click()
+      }
+    })
+
+    // Start
+    init()
+  </script>
+</body>
+</html>

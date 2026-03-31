@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portway — Host Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: 56px 1fr;
+      height: 100dvh;
+      background: #f5f5f5;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      background: #0070f3;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    header span { opacity: 0.7; font-weight: 400; font-size: 14px; }
+
+    main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    portway-frame {
+      flex: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e0e0e0;
+    }
+
+    aside {
+      background: #1a1a2e;
+      color: #e0e0e0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #888; }
+
+    #log {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+    }
+
+    .entry {
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #444;
+      word-break: break-all;
+    }
+
+    .entry.initialize { border-color: #7c3aed; }
+    .entry.call       { border-color: #0070f3; }
+    .entry.send       { border-color: #10b981; }
+    .entry.open       { border-color: #f59e0b; }
+    .entry.ready      { border-color: #6b7280; }
+    .entry.error      { border-color: #ef4444; }
+
+    .entry time { display: block; color: #666; font-size: 10px; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    ⬡ Portway <span>host demo</span>
+  </header>
+
+  <main>
+    <portway-frame
+      id="frame"
+      src="./guest.html"
+      loading="eager"
+    ></portway-frame>
+  </main>
+
+  <aside>
+    <h2>Event log</h2>
+    <div id="log"></div>
+  </aside>
+
+  <script type="module">
+    import '../src/portway-frame.element.js'
+
+    const frame = document.getElementById('frame')
+    const log = document.getElementById('log')
+
+    const addEntry = (type, data) => {
+      const entry = document.createElement('div')
+      entry.className = `entry ${type}`
+      entry.innerHTML = `<time>${new Date().toLocaleTimeString()}</time>${type}: ${JSON.stringify(data)}`
+      log.prepend(entry)
+    }
+
+    frame.on('initialize', () => {
+      const context = { user: 'Alice', theme: 'dark', version: '1.0.0' }
+      addEntry('initialize', context)
+      return context
+    })
+
+    frame.on('call', ({ tool, args }) => {
+      addEntry('call', { tool, args })
+      return { status: 'ok', tool, result: `echo: ${JSON.stringify(args)}` }
+    })
+
+    frame.on('send', ({ message }) => {
+      addEntry('send', { message })
+    })
+
+    frame.on('open', ({ url }) => {
+      addEntry('open', { url })
+      window.open(url, '_blank')
+    })
+
+    frame.addEventListener('portway:ready', (e) => addEntry('ready', e.detail))
+    frame.addEventListener('portway:error', (e) => addEntry('error', e.detail))
+  </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portway Playground - Widget Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a1a;
+      border-bottom: 1px solid #333;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    header span {
+      font-size: 12px;
+      color: #666;
+      background: #2a2a2a;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr 320px;
+      gap: 16px;
+      padding: 16px;
+      height: calc(100vh - 65px);
+    }
+
+    .widget-container {
+      background: #1a1a1a;
+      border-radius: 12px;
+      border: 1px solid #333;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .widget-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #333;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .widget-header .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .widget-header .dot.blue { background: #3b82f6; }
+    .widget-header .dot.green { background: #22c55e; }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #0f0f0f;
+    }
+
+    .log-panel {
+      background: #1a1a1a;
+      border-radius: 12px;
+      border: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .log-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #333;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #666;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-header button {
+      background: #2a2a2a;
+      border: 1px solid #444;
+      color: #888;
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .log-header button:hover {
+      background: #333;
+      color: #fff;
+    }
+
+    .log-entries {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-entry {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      padding: 8px 10px;
+      background: #0f0f0f;
+      border-radius: 6px;
+      border-left: 3px solid #444;
+    }
+
+    .log-entry.alpha { border-left-color: #3b82f6; }
+    .log-entry.beta { border-left-color: #22c55e; }
+    .log-entry.host { border-left-color: #f59e0b; }
+
+    .log-entry .time {
+      color: #555;
+      font-size: 10px;
+    }
+
+    .log-entry .source {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .log-entry .source.alpha { color: #3b82f6; }
+    .log-entry .source.beta { color: #22c55e; }
+    .log-entry .source.host { color: #f59e0b; }
+
+    .log-entry .method {
+      color: #a78bfa;
+    }
+
+    .log-entry .data {
+      color: #666;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .notification {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 16px 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: slideIn 0.3s ease;
+      max-width: 300px;
+    }
+
+    .notification.alpha { border-left: 4px solid #3b82f6; }
+    .notification.beta { border-left: 4px solid #22c55e; }
+
+    .notification .title {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .notification .message {
+      font-size: 14px;
+      color: #fff;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Portway Playground</h1>
+    <span>Widget Dashboard Demo</span>
+  </header>
+
+  <div class="container">
+    <div class="widget-container">
+      <div class="widget-header">
+        <div class="dot blue"></div>
+        Widget Alpha
+      </div>
+      <iframe id="frame-alpha" src="./widget.html?id=alpha"></iframe>
+    </div>
+
+    <div class="widget-container">
+      <div class="widget-header">
+        <div class="dot green"></div>
+        Widget Beta
+      </div>
+      <iframe id="frame-beta" src="./widget.html?id=beta"></iframe>
+    </div>
+
+    <div class="log-panel">
+      <div class="log-header">
+        Communication Log
+        <button onclick="clearLog()">Clear</button>
+      </div>
+      <div class="log-entries" id="log"></div>
+    </div>
+  </div>
+
+  <div id="notifications"></div>
+
+  <script type="module">
+    import { Portway } from '../src/index.js'
+
+    const host = new Portway()
+    const log = document.getElementById('log')
+    const notifications = document.getElementById('notifications')
+
+    // State per widget
+    const state = {
+      alpha: { counter: 0 },
+      beta: { counter: 0 }
+    }
+
+    // Widget configurations
+    const widgets = {
+      alpha: { id: 'alpha', name: 'Widget Alpha', color: '#3b82f6' },
+      beta: { id: 'beta', name: 'Widget Beta', color: '#22c55e' }
+    }
+
+    // Track which iframe is which
+    const frameAlpha = document.getElementById('frame-alpha')
+    const frameBeta = document.getElementById('frame-beta')
+
+    function getWidgetId(source) {
+      if (source === frameAlpha.contentWindow) return 'alpha'
+      if (source === frameBeta.contentWindow) return 'beta'
+      return 'unknown'
+    }
+
+    function addLog(widgetId, method, data, direction = 'in') {
+      const entry = document.createElement('div')
+      entry.className = `log-entry ${widgetId}`
+
+      const time = new Date().toLocaleTimeString()
+      const arrow = direction === 'in' ? '→' : '←'
+
+      entry.innerHTML = `
+        <div>
+          <span class="time">${time}</span>
+          <span class="source ${widgetId}">${widgetId.toUpperCase()}</span>
+          ${arrow}
+          <span class="method">${method}</span>
+        </div>
+        <div class="data">${JSON.stringify(data)}</div>
+      `
+
+      log.insertBefore(entry, log.firstChild)
+    }
+
+    function showNotification(widgetId, message) {
+      const widget = widgets[widgetId]
+      const notif = document.createElement('div')
+      notif.className = `notification ${widgetId}`
+      notif.innerHTML = `
+        <div class="title">From ${widget.name}</div>
+        <div class="message">${message}</div>
+      `
+      notifications.appendChild(notif)
+
+      setTimeout(() => notif.remove(), 3000)
+    }
+
+    // Override on() to track source
+    const originalOn = host.on.bind(host)
+
+    // Handle initialize - return unique context per widget
+    window.addEventListener('message', async (event) => {
+      if (event.data?.method !== 'initialize') return
+
+      const widgetId = getWidgetId(event.source)
+      const context = widgets[widgetId]
+
+      addLog(widgetId, 'initialize', {}, 'in')
+      addLog(widgetId, 'initialize', context, 'out')
+
+      event.source.postMessage({
+        ...event.data,
+        result: { ...context, counter: state[widgetId].counter }
+      }, '*')
+    })
+
+    // Handle increment
+    window.addEventListener('message', async (event) => {
+      if (event.data?.method !== 'call') return
+      if (event.data?.params?.tool !== 'increment') return
+
+      const widgetId = getWidgetId(event.source)
+      state[widgetId].counter++
+
+      addLog(widgetId, 'increment', {}, 'in')
+      addLog(widgetId, 'increment', { counter: state[widgetId].counter }, 'out')
+
+      event.source.postMessage({
+        ...event.data,
+        result: { counter: state[widgetId].counter }
+      }, '*')
+    })
+
+    // Handle decrement
+    window.addEventListener('message', async (event) => {
+      if (event.data?.method !== 'call') return
+      if (event.data?.params?.tool !== 'decrement') return
+
+      const widgetId = getWidgetId(event.source)
+      state[widgetId].counter--
+
+      addLog(widgetId, 'decrement', {}, 'in')
+      addLog(widgetId, 'decrement', { counter: state[widgetId].counter }, 'out')
+
+      event.source.postMessage({
+        ...event.data,
+        result: { counter: state[widgetId].counter }
+      }, '*')
+    })
+
+    // Handle notify
+    window.addEventListener('message', async (event) => {
+      if (event.data?.method !== 'call') return
+      if (event.data?.params?.tool !== 'notify') return
+
+      const widgetId = getWidgetId(event.source)
+      const message = event.data.params.args?.message || 'No message'
+
+      addLog(widgetId, 'notify', { message }, 'in')
+      showNotification(widgetId, message)
+
+      event.source.postMessage({
+        ...event.data,
+        result: { success: true }
+      }, '*')
+    })
+
+    // Clear log function
+    window.clearLog = () => {
+      log.innerHTML = ''
+    }
+
+    // Initial log entry
+    addLog('host', 'ready', { widgets: Object.keys(widgets) }, 'out')
+  </script>
+</body>
+</html>

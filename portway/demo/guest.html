@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portway — Guest App</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 24px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h1 { font-size: 16px; color: #333; }
+
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #6b7280; }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #0070f3;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    button:hover { background: #0060d3; }
+
+    input {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    pre {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      min-height: 36px;
+    }
+
+    #context-display { color: #374151; }
+    .status { font-size: 12px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <h1>Guest App <span class="status" id="status">— not initialized</span></h1>
+
+  <div class="card">
+    <h2>initialize</h2>
+    <p class="status">Request context from host on page load.</p>
+    <pre id="context-display">waiting...</pre>
+  </div>
+
+  <div class="card">
+    <h2>call</h2>
+    <input id="tool-input" type="text" placeholder="tool name (e.g. search)" value="search" />
+    <input id="args-input" type="text" placeholder='args JSON (e.g. {"query":"hello"})' value='{"query":"hello world"}' />
+    <button id="btn-call">call tool</button>
+    <pre id="call-result">—</pre>
+  </div>
+
+  <div class="card">
+    <h2>send</h2>
+    <input id="msg-input" type="text" placeholder="message to send" value="Hello from guest!" />
+    <button id="btn-send">send message</button>
+  </div>
+
+  <div class="card">
+    <h2>open</h2>
+    <input id="url-input" type="text" placeholder="URL to open" value="https://example.com" />
+    <button id="btn-open">request navigation</button>
+  </div>
+
+  <script type="module">
+    import '../src/portway-message.js'
+
+    const client = new PortwayMessage()
+    const status = document.getElementById('status')
+    const contextDisplay = document.getElementById('context-display')
+    const callResult = document.getElementById('call-result')
+
+    const init = async () => {
+      status.textContent = '— initializing...'
+      const context = await client.initialize()
+      status.textContent = '— connected'
+      contextDisplay.textContent = JSON.stringify(context, null, 2)
+    }
+
+    document.getElementById('btn-call').addEventListener('click', async () => {
+      const tool = document.getElementById('tool-input').value
+      const args = JSON.parse(document.getElementById('args-input').value || '{}')
+      callResult.textContent = 'calling...'
+      const result = await client.call(tool, args)
+      callResult.textContent = JSON.stringify(result, null, 2)
+    })
+
+    document.getElementById('btn-send').addEventListener('click', () => {
+      const message = document.getElementById('msg-input').value
+      client.send(message)
+    })
+
+    document.getElementById('btn-open').addEventListener('click', () => {
+      const url = document.getElementById('url-input').value
+      client.open(url)
+    })
+
+    init().catch((err) => {
+      status.textContent = `— error: ${err.message}`
+    })
+  </script>
+</body>
+</html>

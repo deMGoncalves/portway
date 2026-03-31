@@ -1,0 +1,53 @@
+{
+  "name": "portway",
+  "version": "0.1.0",
+  "description": "A lightweight message bus for bidirectional iframe communication.",
+  "type": "module",
+  "main": "./dist/portway.cjs.js",
+  "module": "./dist/portway.es.js",
+  "unpkg": "./dist/portway.umd.js",
+  "types": "./types.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types.d.ts",
+      "import": "./dist/portway.es.js",
+      "require": "./dist/portway.cjs.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "types.d.ts"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "playground": "vite --open /playground/index.html --port 5174",
+    "preview": "vite preview",
+    "lint": "biome check ./src",
+    "format": "biome format --write ./src"
+  },
+  "keywords": [
+    "iframe",
+    "postmessage",
+    "message-bus",
+    "micro-frontend",
+    "mcp",
+    "communication",
+    "portway"
+  ],
+  "author": "Cleber de Moraes Goncalves <cleber@deMGoncalves.dev>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deMGoncalves/portway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/deMGoncalves/portway/issues"
+  },
+  "homepage": "https://github.com/deMGoncalves/portway#readme",
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.0",
+    "vite": "^6.0.0"
+  }
+}
